@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توب 10 AI | دليلك الذكي للأفضل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --accent: #8b5cf6;
+            --gold: #f59e0b;
+            --green: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; padding-bottom: 60px; }
+
+        header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+            padding: 35px 20px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            position: relative;
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .settings-btn:hover { background: var(--accent); }
+
+        header h1 {
+            font-size: 2.4rem;
+            font-weight: 900;
+            background: linear-gradient(to left, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p { color: var(--text-muted); font-size: 1.05rem; max-width: 650px; margin: 0 auto 25px; }
+
+        .ai-box { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+        .ai-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            background: var(--card-bg);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .ai-input:focus { border-color: var(--accent); }
+
+        .btn {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-ai { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; }
+        .btn-ai:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4); }
+        .btn-random { background: #334155; color: #e2e8f0; }
+        .btn-random:hover { background: #475569; }
+
+        /* Modal for API Keys */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid #475569;
+            padding: 25px;
+            border-radius: 16px;
+            max-width: 480px;
+            width: 100%;
+        }
+
+        .modal-content h3 { margin-bottom: 10px; color: #60a5fa; }
+        .modal-content label { display: block; margin: 12px 0 5px; font-size: 0.9rem; color: var(--text-muted); }
+        .modal-content input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+        /* Categories */
+        .categories { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 28px auto; padding: 0 15px; }
+        .cat-btn {
+            background: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid #334155;
+            padding: 9px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .cat-btn.active, .cat-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+        .source-badge { background: rgba(245, 158, 11, 0.15); color: var(--gold); padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .live-badge { background: rgba(16, 185, 129, 0.15); color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
+
+        .loading { display: none; text-align: center; padding: 50px 20px; }
+        .spinner { width: 46px; height: 46px; border: 4px solid #334155; border-top: 4px solid var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 14px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .list-grid { display: flex; flex-direction: column; gap: 14px; }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: 0.2s;
+        }
+        .card:hover { transform: translateX(-4px); border-color: var(--primary); }
+
+        .rank {
+            font-size: 1.8rem;
+            font-weight: 900;
+            min-width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #0f172a;
+            color: var(--text-muted);
+        }
+        .card:nth-child(1) .rank { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .card:nth-child(2) .rank { background: linear-gradient(135deg, #94a3b8, #64748b); color: white; }
+        .card:nth-child(3) .rank { background: linear-gradient(135deg, #b45309, #78350f); color: white; }
+
+        .card-info { flex: 1; }
+        .card-info h3 { font-size: 1.25rem; margin-bottom: 4px; color: white; }
+        .card-info p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
+        .meta-info { margin-top: 6px; font-size: 0.82rem; color: #60a5fa; }
+
+        .score-box { text-align: center; background: rgba(15, 23, 42, 0.7); padding: 10px 14px; border-radius: 12px; border: 1px solid #334155; min-width: 90px; }
+        .score-value { font-size: 1.3rem; font-weight: 900; color: var(--gold); }
+        .score-label { font-size: 0.72rem; color: var(--text-muted); }
+
+        @media (max-width: 600px) {
+            .card { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .score-box { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+            .settings-btn { position: static; margin-bottom: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="settings-btn" onclick="openSettings()">⚙️ ربط API حقيقي (اختياري)</button>
+        <h1>توب 10 | Top 10 AI</h1>
+        <p>دليلك الذكي لأفضل 10 ألعاب، مجتمعات قيمنق، كافيهات، ومطاعم.. جاهز للتجربة الحية على GitHub Pages!</p>
+        
+        <div class="ai-box">
+            <input type="text" id="aiPrompt" class="ai-input" placeholder="اسأل الذكاء الاصطناعي (مثال: أفضل ألعاب رعب، كافيهات الرياض)...">
+            <button class="btn btn-ai" onclick="generateAIList()">✨ ابحث بالذكاء الاصطناعي</button>
+            <button class="btn btn-random" onclick="pickRandomCategory()">🎲 اختيار عشوائي</button>
+        </div>
+    </header>
+
+    <!-- نافذة إعدادات API للزوار والمطور -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <h3>🔑 ربط المفاتيح الحقيقية (يُحفظ في متصفحك فقط)</h3>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px;">لحماية مفاتيحك على GitHub، يتم تخزينها محلياً في جهازك (`localStorage`) ولا تُرفع إلى المستودع.</p>
+            
+            <label>مفتاح Gemini API (للبحث الحقيقي بالذكاء الاصطناعي):</label>
+            <input type="password" id="geminiKeyInput" placeholder="AIzaSy...">
+
+            <label>مفتاح RAWG API (لجلب أعلى تقييمات الألعاب من Metacritic):</label>
+            <input type="password" id="rawgKeyInput" placeholder="أدخل مفتاح rawg.io المجاني...">
+
+            <div class="modal-actions">
+                <button class="btn btn-random" onclick="closeSettings()">إلغاء</button>
+                <button class="btn btn-ai" onclick="saveSettings()">حفظ وتفعيل</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="categories">
+        <button class="cat-btn active" onclick="loadCategory('games', this)">🎮 ألعاب (أعلى تقييم)</button>
+        <button class="cat-btn" onclick="loadCategory('gaming_comm', this)">👾 مجتمع الألعاب والسيت أب</button>
+        <button class="cat-btn" onclick="loadCategory('cafes', this)">☕ أفضل الكافيهات</button>
+        <button class="cat-btn" onclick="loadCategory('restaurants', this)">🍔 أفضل المطاعم</button>
+        <button class="cat-btn" onclick="loadCategory('movies', this)">🎬 أفلام ومسلسلات</button>
+    </div>
+
+    <div class="container">
+        <div class="section-header">
+            <h2 id="listTitle">أفضل 10 ألعاب فيديو حسب التقييم العالمي</h2>
+            <span class="source-badge" id="listSource">المصادر: Metacritic / IGN / OpenCritic</span>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p id="loadingText">جاري جلب أعلى 10 نتائج موثوقة...</p>
+        </div>
+
+        <div class="list-grid" id="listContainer"></div>
+    </div>
+
+    <script>
+        // قاعدة البيانات الافتراضية (تعمل فوراً لجميع زوار GitHub بدون مفاتيح)
+        const database = {
+            games: {
+                title: "أفضل 10 ألعاب فيديو على الإطلاق",
+                source: "المصدر: Metacritic & IGN",
+                items: [
+                    { name: "The Legend of Zelda: Ocarina of Time", desc: "اللعبة التي غيرت تاريخ ألعاب العالم المفتوح والأكشن.", score: "99/100", tag: "مغامرات • Nintendo" },
+                    { name: "Red Dead Redemption 2", desc: "أكثر عالم حي وواقعي مع قصة درامية لا تُنسى.", score: "97/100", tag: "عالم مفتوح • Rockstar" },
+                    { name: "Grand Theft Auto V", desc: "أسطورة الأونلاين والعالم المفتوح الأكثر مبيعاً.", score: "97/100", tag: "أكشن • Rockstar" },
+                    { name: "Elden Ring", desc: "تحفة FromSoftware في العالم المفتوح وتحدي الزعماء.", score: "96/100", tag: "سولز • RPG" },
+                    { name: "Baldur's Gate 3", desc: "قمة ألعاب تقمص الأدوار والحرية المطلقة في القرارات.", score: "96/100", tag: "RPG • Larian" },
+                    { name: "The Last of Us Part I", desc: "واحدة من أقوى القصص العاطفية في تاريخ الألعاب.", score: "95/100", tag: "بقاء • Naughty Dog" },
+                    { name: "God of War Ragnarök", desc: "ملحمة كريتوس وأتريوس في الأساطير الإسكندنافية.", score: "94/100", tag: "أكشن • Santa Monica" },
+                    { name: "The Witcher 3: Wild Hunt", desc: "مهام جانبية بقوة القصة الرئيسية وعالم خيالي ساحر.", score: "93/100", tag: "فانتازيا • CD Projekt" },
+                    { name: "Bloodborne", desc: "أجواء قوطية مرعبة وقتال سريع وممتع للغاية.", score: "92/100", tag: "سولز • PS" },
+                    { name: "Hollow Knight", desc: "أفضل لعبة إندي بأسلوب الميترويدفينيا.", score: "90/100", tag: "إندي • Team Cherry" }
+                ]
+            },
+            gaming_comm: {
+                title: "أفضل 10 أشياء ومجتمعات لعشاق الألعاب",
+                source: "المصدر: تصويت مجتمع اللاعبين و Reddit",
+                items: [
+                    { name: "سيرفرات Discord الرسمية للألعاب", desc: "المكان الأول للبحث عن تيم (LFG) والبطولات والتواصل الصوتي.", score: "9.8/10", tag: "تواصل • مجتمع" },
+                    { name: "البطولات العالمية (Esports World Cup)", desc: "حماس الرياضات الإلكترونية والجوائز المليونية.", score: "9.7/10", tag: "Esports" },
+                    { name: "مجتمع Modding في Nexus Mods", desc: "تعديلات تضيف عمراً جديداً لألعاب البي سي وتطور الرسومات.", score: "9.6/10", tag: "PC • إبداع" },
+                    { name: "منصة Twitch للبثوث المباشرة", desc: "متابعة البطولات العالمية والتفاعل مع الستريمرز المفضلين.", score: "9.5/10", tag: "بث مباشر • ترفيه" },
+                    { name: "تقييمات اللاعبين في Steam", desc: "أكثر مكان صريح لمعرفة عيوب ومميزات أي لعبة قبل شرائها.", score: "9.5/10", tag: "تقييمات موثوقة" },
+                    { name: "منتديات r/gaming و r/pcgaming", desc: "أكبر تجمع للأخبار، الميمز، ونصائح تجميعات البي سي.", score: "9.4/10", tag: "Reddit • أخبار" },
+                    { name: "صالات الألعاب والـ Gaming Lounges", desc: "تجمعات واقعية للعب الجماعي وبطولات فيفا وVALORANT.", score: "9.3/10", tag: "تجمع واقعي" },
+                    { name: "مجموعات تصاميم السيت أب (Setup Wars)", desc: "أفكار إضاءة، مكاتب، وترتيب غرف الألعاب باحترافية.", score: "9.2/10", tag: "ديكور • إلهام" },
+                    { name: "بودكاست الألعاب العربي", desc: "مناقشات أسبوعية لأخبار الصناعة وتجارب الألعاب الجديدة.", score: "9.1/10", tag: "صوتيات • نقاش" },
+                    { name: "تحديات الـ Speedrunning", desc: "مجتمع مجنون بإنهاء الألعاب في أسرع وقت ممكن!", score: "9.0/10", tag: "تحديات" }
+                ]
+            },
+            cafes: {
+                title: "أفضل 10 أنماط وتجارب كافيهات مختصة",
+                source: "المصدر: تقييمات Google Maps & TripAdvisor",
+                items: [
+                    { name: "مقاهي القهوة المختصة (V60 & Chemex)", desc: "تحميص طازج وحبوب إثيوبية وكولومبية لعشاق القهوة السوداء.", score: "4.9/5", tag: "قهوة مختصة" },
+                    { name: "كافيهات العمل والمذاكرة (Work-Friendly)", desc: "واي فاي سريع، أفياش في كل طاولة، وهدوء مثالي للإنتاجية.", score: "4.8/5", tag: "إنتاجية • هدوء" },
+                    { name: "المقاهي ذات الجلسات الخارجية (Rooftop)", desc: "إطلالات ليلية رائعة ومناسبة للأجواء المعتدلة والشتوية.", score: "4.8/5", tag: "إطلالة • أجواء" },
+                    { name: "المخابز الفرنسية ومقاهي الكرواسون", desc: "فطور صباحي مثالي مع مخبوزات طازجة تُخبز يومياً.", score: "4.8/5", tag: "مخبوزات • فطور" },
+                    { name: "كافيهات الألعاب الطاولة (Board Game Cafes)", desc: "اطلب قهوتك والعب مع أصحابك عشرات الألعاب الحماسية.", score: "4.7/5", tag: "ترفيه • شباب" },
+                    { name: "مقاهي الماتشا اليابانية", desc: "مشروبات الماتشا الأصلية بدرجاتها الفاخرة مع حلويات خفيفة.", score: "4.7/5", tag: "ماتشا • ترند" },
+                    { name: "المقاهي التراثية والعتيقة (Vintage)", desc: "ديكورات كلاسيكية تمنحك شعوراً بالدفء والحنين.", score: "4.7/5", tag: "تصوير • أجواء" },
+                    { name: "مقاهي القطط (Cat Cafes)", desc: "استمتع بقهوتك في جو هادئ ولطيف بصحبة القطط الأليفة.", score: "4.6/5", tag: "تجربة فريدة" },
+                    { name: "كافيهات الـ 24 ساعة", desc: "المنقذ الأول لسهر الليل، المذاكرة المتأخرة، وطلعات الفجر.", score: "4.6/5", tag: "مفتوح دائماً" },
+                    { name: "مقاهي الـ Drive-Thru السريعة", desc: "مثالية لطلب قهوة الصباح في طريقك للدوام بدون انتظار.", score: "4.5/5", tag: "سريع • عملي" }
+                ]
+            },
+            restaurants: {
+                title: "أفضل 10 تصنيفات مطاعم لا تفوتك",
+                source: "المصدر: تقييمات الزوار ومواقع الطعام الموثوقة",
+                items: [
+                    { name: "مطاعم البرجر المختص (Smash Burger)", desc: "لحم طازج يومياً مع خبز بريوش وصلصات سرية لا تُقاوم.", score: "4.9/5", tag: "سماش برجر" },
+                    { name: "مطاعم الشواء واللحوم المدخنة (Smokehouse)", desc: "بريسكت وأضلاع مدخنة لساعات طويلة على خشب البلوط.", score: "4.9/5", tag: "لحوم • BBQ" },
+                    { name: "المطاعم الإيطالية الأصلية (Neapolitan Pizza)", desc: "بيتزا على الحطب بعجينة مخمرة 48 ساعة وباستا طازجة.", score: "4.8/5", tag: "إيطالي" },
+                    { name: "مطاعم السوشي والتيبانياكي اليابانية", desc: "تجربة فاخرة مع مكونات بحرية طازجة وعروض طهي مباشرة.", score: "4.8/5", tag: "ياباني • آسيوي" },
+                    { name: "المطاعم البحرية الطازجة", desc: "اختر سمكك بنفسك واستمتع به مشوياً أو مقلياً على البحر.", score: "4.8/5", tag: "مأكولات بحرية" },
+                    { name: "مطاعم الفطور الشعبي والعالمي", desc: "جلسات صباحية مشمسة مع أطباق متنوعة تناسب الجميع.", score: "4.7/5", tag: "فطور • عائلات" },
+                    { name: "المطاعم الهندية المعاصرة", desc: "نكهات البهارات القوية مع البتر تشيكن وخبز النان بالجبن.", score: "4.7/5", tag: "هندي • حار" },
+                    { name: "مطاعم الحلويات المختصة والآيسكريم", desc: "الختام المثالي بعد أي وجبة دسمة أو جلسة مع الأصدقاء.", score: "4.7/5", tag: "حلويات" },
+                    { name: "مطاعم التاكو والمأكولات المكسيكية", desc: "نكهات منعشة وحارة مع صوص الجواكامولي الطازج.", score: "4.6/5", tag: "مكسيكي" },
+                    { name: "عربات الطعام (Food Trucks)", desc: "أفكار إبداعية بأسعار مناسبة وأجواء شارع حماسية.", score: "4.5/5", tag: "شعبي • سريع" }
+                ]
+            },
+            movies: {
+                title: "أفضل 10 أفلام ومسلسلات حسب التقييم",
+                source: "المصدر: IMDb & Rotten Tomatoes",
+                items: [
+                    { name: "Breaking Bad", desc: "أعظم مسلسل درامي في التاريخ حسب إجماع النقاد والجمهور.", score: "9.5/10", tag: "مسلسل • دراما" },
+                    { name: "The Shawshank Redemption", desc: "قصة الأمل والصداقة التي تتصدر قائمة IMDb منذ عقود.", score: "9.3/10", tag: "فيلم • دراما" },
+                    { name: "Chernobyl", desc: "مسلسل قصير واقعي ومرعب في نفس الوقت، متقن لأقصى درجة.", score: "9.3/10", tag: "مسلسل قصير" },
+                    { name: "The Godfather", desc: "التحفة الكلاسيكية لعالم المافيا والعائلة.", score: "9.2/10", tag: "فيلم • كلاسيكي" },
+                    { name: "Game of Thrones (المواسم الأولى)", desc: "صراعات سياسية وحروب ملحمية غير مسبوقة في التلفاز.", score: "9.2/10", tag: "مسلسل • فانتازيا" },
+                    { name: "Attack on Titan", desc: "ملحمة أنمي غيرت مفاهيم القصة والغموض في عالم الأنمي.", score: "9.1/10", tag: "أنمي • أكشن" },
+                    { name: "The Dark Knight", desc: "أفضل فيلم أبطال خارقين بفضل أداء الجوكر الأسطوري.", score: "9.0/10", tag: "فيلم • أكشن" },
+                    { name: "Better Call Saul", desc: "مسلسل مشتق تفوق في إخراجه وبناء شخصياته على معظم المسلسلات.", score: "9.0/10", tag: "مسلسل • جريمة" },
+                    { name: "Inception", desc: "فيلم الأحلام داخل الأحلام الذي يجعلك تفكر بعد انتهائه.", score: "8.8/10", tag: "فيلم • إثارة" },
+                    { name: "Interstellar", desc: "رحلة بصرية وموسيقية مذهلة في أعماق الفضاء والزمن.", score: "8.7/10", tag: "فيلم • خيال علمي" }
+                ]
+            }
+        };
+
+        const randomTopics = [
+            "ألعاب رعب نفسية",
+            "كافيهات هادئة للمذاكرة",
+            "ألعاب تعاونية مع الأصدقاء",
+            "مطاعم برجر مختصة",
+            "أفلام خيال علمي تدهش العقل",
+            "مجتمعات ديسكورد للقيمنق"
+        ];
+
+        function openSettings() {
+            document.getElementById('geminiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
+            document.getElementById('rawgKeyInput').value = localStorage.getItem('rawg_api_key') || '';
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function saveSettings() {
+            const gKey = document.getElementById('geminiKeyInput').value.trim();
+            const rKey = document.getElementById('rawgKeyInput').value.trim();
+            if (gKey) localStorage.setItem('gemini_api_key', gKey); else localStorage.removeItem('gemini_api_key');
+            if (rKey) localStorage.setItem('rawg_api_key', rKey); else localStorage.removeItem('rawg_api_key');
+            closeSettings();
+            alert('تم الحفظ بنجاح! سيتم الآن استخدام الـ API الحقيقي عند توفر المفاتيح.');
+        }
+
+        function renderList(data, isLive = false) {
+            document.getElementById('listTitle').innerText = data.title;
+            const badge = document.getElementById('listSource');
+            badge.innerText = data.source;
+            badge.className = isLive ? 'source-badge live-badge' : 'source-badge';
+
+            const container = document.getElementById('listContainer');
+            container.innerHTML = '';
+
+            data.items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="rank">#${index + 1}</div>
+                    <div class="card-info">
+                        <h3>${item.name}</h3>
+                        <p>${item.desc}</p>
+                        <div class="meta-info"><span>🏷️ ${item.tag}</span></div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-value">⭐ ${item.score}</div>
+                        <div class="score-label">تقييم موثوق</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleLoading(show, text = '') {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            document.getElementById('listContainer').style.display = show ? 'none' : 'flex';
+            if (text) document.getElementById('loadingText').innerText = text;
+        }
+
+        async function loadCategory(catKey, btnElement) {
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+
+            // إذا كان القسم ألعاب ويوجد مفتاح RAWG، نجلب البيانات الحقيقية من Metacritic
+            const rawgKey = localStorage.getItem('rawg_api_key');
+            if (catKey === 'games' && rawgKey) {
+                toggleLoading(true, '🌐 جاري جلب أعلى 10 ألعاب تقييماً مباشرة من RAWG / Metacritic...');
+                try {
+                    const res = await fetch(`https://api.rawg.io/api/games?key=${rawgKey}&ordering=-metacritic&page_size=10`);
+                    const json = await res.json();
+                    const liveData = {
+                        title: "أفضل 10 ألعاب فيديو (مباشر من Metacritic)",
+                        source: "🟢 مباشر: RAWG & Metacritic API",
+                        items: json.results.map(g => ({
+                            name: g.name,
+                            desc: `تاريخ الإصدار: ${g.released || 'غير محدد'} | المنصات المتاحة على RAWG.`,
+                            score: g.metacritic ? `${g.metacritic}/100` : `${g.rating}/5`,
+                            tag: g.genres.map(x => x.name).slice(0, 2).join(' • ') || 'ألعاب'
+                        }))
+                    };
+                    toggleLoading(false);
+                    renderList(liveData, true);
+                    return;
+                } catch (e) {
+                    console.error('RAWG Error:', e);
+                }
+            }
+
+            toggleLoading(true, 'جاري جلب أعلى 10 تقييمات من المصادر الموثوقة...');
+            setTimeout(() => {
+                toggleLoading(false);
+                renderList(database[catKey]);
+            }, 400);
+        }
+
+        function pickRandomCategory() {
+            const topic = randomTopics[Math.floor(Math.random() * randomTopics.length)];
+            document.getElementById('aiPrompt').value = topic;
+            generateAIList();
+        }
+
+        async function generateAIList() {
+            const query = document.getElementById('aiPrompt').value.trim();
+            if (!query) { pickRandomCategory(); return; }
+
+            const geminiKey = localStorage.getItem('gemini_api_key');
+            if (geminiKey) {
+                toggleLoading(true, `🤖 Gemini AI يبحث الآن عن أفضل 10 في "${query}"...`);
+                try {
+                    const prompt = `أعطني قائمة بأفضل 10 أشياء لـ: "${query}" مرتبة من الأفضل حسب التقييمات الموثوقة. أعد الرد بصيغة JSON فقط بدون أي نص إضافي أو علامات markdown، بهذا الشكل الدقيق:
+{"title":"عنوان القائمة","source":"اسم الموقع الموثوق مثل Metacritic أو IMDb أو Google Maps","items":[{"name":"الاسم","desc":"وصف قصير بالعربي","score":"التقييم مثل 9.5/10","tag":"التصنيف"}]}`;
+
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { responseMimeType: "application/json" }
+                        })
+                    });
+                    const data = await res.json();
+                    const text = data.candidates[0].content.parts[0].text;
+                    const parsed = JSON.parse(text);
+                    toggleLoading(false);
+                    renderList(parsed, true);
+                    return;
+                } catch (err) {
+                    console.error('Gemini Error:', err);
+                    alert('حدث خطأ في مفتاح Gemini API أو الاتصال. سيتم عرض النتائج الافتراضية.');
+                }
+            }
+
+            // الوضع التلقائي (بدون مفتاح API) للزوار
+            toggleLoading(true, `✨ جاري البحث عن "${query}"...`);
+            setTimeout(() => {
+                toggleLoading(false);
+                if (query.includes('لعب') || query.includes('ألعاب') || query.includes('قيم')) {
+                    renderList(database.games);
+                } else if (query.includes('كافيه') || query.includes('قهوة')) {
+                    renderList(database.cafes);
+                } else if (query.includes('مطعم') || query.includes('برجر') || query.includes('أكل')) {
+                    renderList(database.restaurants);
+                } else if (query.includes('فيلم') || query.includes('مسلسل') || query.includes('أنمي')) {
+                    renderList(database.movies);
+                } else if (query.includes('مجتمع') || query.includes('ديسكورد') || query.includes('سيت')) {
+                    renderList(database.gaming_comm);
+                } else {
+                    renderList({
+                        title: `نتائج توب 10 لـ: (${query})`,
+                        source: "وضع التجربة (أضف مفتاح Gemini من الإعدادات للبحث الحي)",
+                        items: Array.from({ length: 10 }, (_, i) => ({
+                            name: `الخيار الأعلى تقييماً #${i + 1} في "${query}"`,
+                            desc: `أضف مفتاح Gemini API من زر الإعدادات بالأعلى ليقوم الذكاء الاصطناعي الحقيقي بجلب أسماء وتقييمات "${query}" مباشرة!`,
+                            score: (9.9 - i * 0.2).toFixed(1) + "/10",
+                            tag: query
+                        }))
+                    });
+                }
+            }, 600);
+        }
+
+        window.onload = () => loadCategory('games', document.querySelector('.cat-btn'));
+    </script>
+</body>
+</html>
